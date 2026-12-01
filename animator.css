@@ -1,0 +1,779 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: #1a1a2e;
+  color: #d4c5a0;
+  font-family: system-ui, sans-serif;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid #3a3a5e;
+  background: #0f0f1e;
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: #2a2a4a;
+  color: #d4c5a0;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: #3a3a5e; }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: #1a1a3e;
+  border-bottom: 1px solid #3a3a5e;
+}
+.code-title {
+  color: #e8d8b0;
+  font-family: 'Georgia', serif;
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: #0d0d1a;
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid #3a3a5e;
+  border-radius: 4px;
+  background: #0d0d1a;
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: #b8a888;
+  font-family: monospace;
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: #e8d8b0; }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid #3a3a5e;
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: #8a8aca;
+  font-family: monospace;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: #89ddff;
+  font-family: monospace;
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: #6a7a8a; font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.animation-pane {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  min-height: 220px;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0a14;
+  container-type: size;
+}
+
+/* Show interpreter errors over the canvas without resizing it. */
+.drawing-error {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  left: 12px;
+  max-height: 40%;
+  padding: 12px;
+  overflow: auto;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #1a1a2e;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #cfe3ff;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  gap: 10px 24px;
+  padding: 10px 16px;
+  border-top: 1px solid #3a3a5e;
+  background: #1a1a3e;
+}
+
+.drawing-picker,
+.slider-control {
+  display: flex;
+  flex: 1 1 160px;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.drawing-picker select,
+.piano-theme select,
+.playlist-entry input {
+  padding: 3px 6px;
+  border: 1px solid #4a4a8a;
+  border-radius: 4px;
+  background: #2a2a4a;
+  color: inherit;
+  font: inherit;
+}
+
+.drawing-picker select {
+  width: 100%;
+}
+
+.slider-control > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.slider-control input {
+  width: 100%;
+  accent-color: #d4c5a0;
+}
+
+.piano-controls {
+  flex: 1 0 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-top: 10px;
+  border-top: 1px solid #3a3a5e;
+}
+
+.piano-controls .icon-btn {
+  min-height: 32px;
+  padding: 6px 12px;
+}
+
+.piano-controls .piano-sound {
+  color: #2b1b29;
+  background: #efbc9f;
+  border-color: #efbc9f;
+}
+
+.piano-controls .piano-sound:hover {
+  background: #ffd4ba;
+}
+
+.piano-theme {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.piano-theme select {
+  min-height: 32px;
+}
+
+.soundtrack-panel {
+  display: flex;
+  flex-wrap: wrap;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  border-top: 1px solid #3a3a5e;
+  background: #15152c;
+}
+
+.soundtrack-settings {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.soundtrack-settings form {
+  display: grid;
+  gap: 6px;
+}
+
+.playlist-entry,
+.playlist-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.playlist-entry input {
+  flex: 1;
+  min-width: 0;
+  min-height: 32px;
+}
+
+.playlist-entry .icon-btn,
+.playlist-actions .icon-btn {
+  min-height: 32px;
+}
+
+.playlist-actions {
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+
+.playlist-actions a {
+  color: #c6d6ff;
+}
+
+.playlist-error {
+  margin-top: 6px;
+  color: #ffc6bc;
+}
+
+.soundtrack-player {
+  display: block;
+  width: min(100%, 356px);
+  min-width: 200px;
+  height: 200px;
+  border: 0;
+  outline: 1px solid #3a3a5e;
+  background: #0a0a14;
+}
+
+/* Cat on the Keys occupies the viewport while the studio stays mounted. */
+.app.game-open {
+  height: 100dvh;
+}
+
+.app.game-open .code-col,
+.app.game-open .animation-pane {
+  display: none;
+}
+
+.game-area {
+  --game-background: #f8e6d5;
+  --game-panel: #fff4e8;
+  --game-line: #bd9e96;
+  --game-cream: #50354c;
+  --game-muted: #765868;
+  --game-accent: #95483f;
+  --game-meter: #e2c4b8;
+  --game-health: #50795f;
+  --game-hunger: #9f602e;
+  --game-danger: #aa384b;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  overflow-y: auto;
+  padding: clamp(22px, 4vw, 58px) clamp(16px, 5vw, 72px);
+  background: var(--game-background);
+  color: var(--game-cream);
+}
+
+.game-area[data-theme="midnight"] {
+  --game-background: #121e34;
+  --game-panel: #1e2d48;
+  --game-line: #50688c;
+  --game-cream: #eaf1ff;
+  --game-muted: #b5c5df;
+  --game-accent: #f0cc91;
+  --game-meter: #374b6b;
+  --game-health: #a8d8c8;
+  --game-hunger: #f0cc91;
+  --game-danger: #ff9c9f;
+}
+
+.game-area[data-theme="rain"] {
+  --game-background: #eee6f8;
+  --game-panel: #faf5ff;
+  --game-line: #ac9ac5;
+  --game-cream: #463669;
+  --game-muted: #68567e;
+  --game-accent: #665389;
+  --game-meter: #d7cbe8;
+  --game-health: #477864;
+  --game-hunger: #916035;
+  --game-danger: #ac3b62;
+}
+
+.game-layout {
+  width: min(100%, 1280px);
+  margin: auto;
+}
+
+piano-memory-game {
+  display: block;
+}
+
+.memory-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: clamp(15px, 2vw, 27px);
+  margin-bottom: clamp(16px, 2.1vw, 28px);
+  border-bottom: 1px solid var(--game-line);
+}
+
+.memory-header h1 {
+  min-width: 0;
+  color: var(--game-cream);
+  font: 400 clamp(46px, 7vw, 104px)/0.98 Georgia, serif;
+  letter-spacing: -0.067em;
+}
+
+.memory-title-cat {
+  display: block;
+  flex-shrink: 0;
+  align-self: flex-end;
+  width: clamp(68px, 9vw, 120px);
+  height: auto;
+  margin-bottom: calc(-1 * clamp(15px, 2vw, 27px));
+}
+
+.memory-header em {
+  margin-inline-start: 0.04em;
+  color: var(--game-accent);
+  font-weight: inherit;
+}
+
+.memory-header-tools {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+}
+
+.memory-corner-cat {
+  display: block;
+  width: clamp(72px, 8vw, 112px);
+  height: auto;
+  object-fit: contain;
+}
+
+.memory-sound,
+.memory-primary,
+.game-studio-link {
+  font: inherit;
+  cursor: pointer;
+}
+
+.memory-sound {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--game-line);
+  border-radius: 7px;
+  background: var(--game-panel);
+  color: var(--game-cream);
+  font-weight: 600;
+}
+
+.memory-sound-note {
+  display: grid;
+  place-items: center;
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background: var(--game-accent);
+  color: var(--game-background);
+  font: 18px/1 Georgia, serif;
+}
+
+.memory-sound[aria-pressed="false"] .memory-sound-note {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--game-line);
+  color: var(--game-muted);
+}
+
+.memory-sound:hover {
+  border-color: var(--game-accent);
+}
+
+.memory-gameplay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(230px, 24vw, 316px);
+  align-items: start;
+  gap: clamp(16px, 2vw, 28px);
+}
+
+.memory-stage {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.memory-lock-in {
+  display: block;
+  width: 100%;
+  aspect-ratio: 6 / 1;
+  object-fit: cover;
+  object-position: center;
+  margin-inline: auto;
+  border-radius: 12px;
+}
+
+.memory-board {
+  position: relative;
+  aspect-ratio: 25 / 13;
+  overflow: hidden;
+  border-radius: 12px;
+  outline: 1px solid var(--game-line);
+  background: var(--game-panel);
+}
+
+.memory-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Match the drawn key positions within the 1000 × 520 stage. */
+.memory-keys {
+  position: absolute;
+  left: 14.8%;
+  top: 65.3846%;
+  width: 70.4%;
+  height: 25.7692%;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.memory-keys button {
+  position: relative;
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  color: #38273b;
+  background: transparent;
+  cursor: pointer;
+}
+
+.memory-keys button[aria-disabled="true"] {
+  cursor: default;
+}
+
+.memory-keys button[aria-disabled="false"]:hover,
+.memory-keys button:focus-visible {
+  outline: 2px solid #68476a;
+  outline-offset: -3px;
+}
+
+.memory-keys kbd {
+  position: absolute;
+  left: 50%;
+  top: 57%;
+  transform: translate(-50%, -50%);
+  color: #38273b;
+  font: 700 clamp(10px, 1.15vw, 15px)/1 ui-monospace, monospace;
+}
+
+.memory-keys button[data-lit] kbd {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.memory-panel {
+  display: grid;
+  gap: 17px;
+  padding: clamp(16px, 2.1vw, 28px);
+  border: 1px solid var(--game-line);
+  border-radius: 12px;
+  background: var(--game-panel);
+}
+
+.memory-round {
+  font: 400 28px/1.05 Georgia, serif;
+  letter-spacing: -0.025em;
+}
+
+.memory-score {
+  display: flex;
+  justify-content: space-between;
+  color: var(--game-muted);
+  font-size: 13px;
+}
+
+.memory-score span {
+  color: var(--game-cream);
+  font-variant-numeric: tabular-nums;
+}
+
+.memory-stats,
+.memory-stat {
+  display: grid;
+}
+
+.memory-stats {
+  gap: 13px;
+  padding-bottom: 17px;
+  border-bottom: 1px solid var(--game-line);
+}
+
+.memory-stat {
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.memory-stat > span {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.memory-stat > span span {
+  color: var(--game-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.memory-stat progress {
+  --meter-fill: var(--game-health);
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 4px;
+  background: var(--game-meter);
+  color: var(--meter-fill);
+  accent-color: var(--meter-fill);
+}
+
+.memory-stat progress[data-hunger] { --meter-fill: var(--game-hunger); }
+.memory-stat progress[data-hungry] { --meter-fill: var(--game-danger); }
+.memory-stat progress::-webkit-progress-bar { background-color: var(--game-meter); }
+.memory-stat progress::-webkit-progress-value { border-radius: 4px; background-color: var(--meter-fill); }
+.memory-stat progress::-moz-progress-bar { border-radius: 4px; background-color: var(--meter-fill); }
+
+.memory-status {
+  min-height: 3em;
+  color: var(--game-cream);
+  line-height: 1.5;
+}
+
+.memory-actions {
+  display: none;
+}
+
+.memory-actions:has(> button:not([hidden])) {
+  display: grid;
+}
+
+.memory-primary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: var(--game-accent);
+  color: var(--game-background);
+  font-weight: 700;
+  text-align: left;
+}
+
+.memory-primary[hidden] { display: none; }
+.memory-primary:hover { filter: brightness(1.1); }
+
+.memory-fish-mark {
+  font-family: ui-monospace, monospace;
+  letter-spacing: -0.14em;
+}
+
+.memory-fish-rule {
+  color: var(--game-muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.memory-over:not([hidden]) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  background: var(--game-background);
+}
+
+.memory-over img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.memory-over-caption {
+  display: grid;
+  gap: 3px;
+  padding: 8px 12px 12px;
+  color: var(--game-muted);
+  text-align: center;
+  font-size: 12px;
+}
+
+.memory-over-caption strong {
+  color: var(--game-cream);
+  font: 400 26px/1.05 Georgia, serif;
+}
+
+.game-links {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 9px;
+}
+
+.game-studio-link {
+  min-height: 44px;
+  padding: 0 2px 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--game-muted);
+  font-size: 12px;
+  text-underline-offset: 3px;
+}
+
+.game-studio-link:hover {
+  color: var(--game-cream);
+  text-decoration: underline;
+}
+
+.memory-sound:focus-visible,
+.memory-primary:focus-visible,
+.game-studio-link:focus-visible {
+  outline: 2px solid var(--game-cream);
+  outline-offset: 3px;
+}
+
+@media (max-width: 800px) {
+  .memory-gameplay { grid-template-columns: minmax(0, 1fr); }
+  .memory-panel { gap: 13px; }
+  .memory-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .memory-status { min-height: 0; }
+}
+
+@media (max-width: 480px) {
+  .memory-header { gap: 8px; }
+  .memory-header-tools { flex-direction: column-reverse; align-items: flex-end; gap: 6px; }
+  .memory-corner-cat { width: 64px; }
+  .memory-header h1 { font-size: clamp(33px, 9.6vw, 46px); }
+  .memory-sound { gap: 6px; padding-inline: 8px; font-size: 12px; }
+}
+
+@media (max-width: 760px) {
+  html, body { height: auto; overflow-y: auto; }
+  .app { height: auto; min-height: 100dvh; flex-direction: column; }
+  .code-col {
+    width: 100%;
+    min-width: 0;
+    max-width: none;
+    height: clamp(200px, 32dvh, 400px);
+    border-right: 0;
+    border-bottom: 1px solid #3a3a5e;
+  }
+  .animation-pane { overflow: visible; }
+  .canvas-area { flex: none; height: min(100vw, 48dvh); }
+}
